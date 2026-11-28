@@ -1,0 +1,60 @@
+name: Switch profile look
+on:
+  # Runs daily; only actually rotates every ROTATE_EVERY_DAYS days (see below).
+  schedule: [{cron: "41 1 * * *"}]
+  workflow_dispatch:
+    inputs:
+      look:
+        description: "Which look should the profile show? (next = the one after the current, in order)"
+        type: choice
+        default: next
+        options: [next, random, chess, anime-sky, manga-detection, manga-page]
+env:
+  ROTATE_EVERY_DAYS: 2   # change this to rotate more or less often
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick and apply the look
+        id: pick
+        run: |
+          # Every .md in profiles/ is a look. Add a file there and it joins the rotation.
+          looks=$(ls profiles/*.md | xargs -n1 basename | sed 's/\.md$//' | sort)
+          current=""
+          for l in $looks; do cmp -s "profiles/$l.md" README.md && current=$l; done
+          echo "Looks: $(echo $looks)  | showing now: ${current:-none}"
+
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            days=$(( $(date -u +%s) / 86400 ))
+            if [ $(( days % ROTATE_EVERY_DAYS )) -ne 0 ]; then
+              echo "Not a rotation day."; echo "look=" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            look=next
+          else
+            look="${{ inputs.look }}"
+          fi
+
+          if [ "$look" = "next" ]; then
+            # the look after the current one, wrapping around; first look if none matches
+            look=$(printf '%s\n' $looks | awk -v c="$current" 'found{print; exit} $0==c{found=1}')
+            [ -z "$look" ] && look=$(printf '%s\n' $looks | head -n1)
+          elif [ "$look" = "random" ]; then
+            look=$(printf '%s\n' $looks | grep -vx "$current" | shuf -n1)
+          fi
+
+          [ -f "profiles/$look.md" ] || { echo "No such look: $look"; exit 1; }
+          cp "profiles/$look.md" README.md
+          echo "Switching to: $look"
+          echo "look=$look" >> "$GITHUB_OUTPUT"
+      - name: Commit
+        if: steps.pick.outputs.look != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet && echo "Already showing ${{ steps.pick.outputs.look }}" && exit 0
+          git commit -m "Switch profile look to ${{ steps.pick.outputs.look }}"
+          git pull --rebase --quiet && git push
