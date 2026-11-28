@@ -1,0 +1,35 @@
+name: Switch profile look
+on:
+  workflow_dispatch:
+    inputs:
+      look:
+        description: "Which look should the profile show?"
+        type: choice
+        default: random
+        options: [random, chess, anime-sky, manga-detection, manga-page]
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick and apply the look
+        id: pick
+        run: |
+          look="${{ inputs.look }}"
+          if [ "$look" = "random" ]; then
+            # any look except the one currently showing
+            look=$(for f in profiles/*.md; do cmp -s "$f" README.md || basename "$f" .md; done | shuf -n1)
+          fi
+          [ -f "profiles/$look.md" ] || { echo "No such look: $look"; exit 1; }
+          cp "profiles/$look.md" README.md
+          echo "look=$look" >> "$GITHUB_OUTPUT"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet && echo "Already showing ${{ steps.pick.outputs.look }}" && exit 0
+          git commit -m "Switch profile look to ${{ steps.pick.outputs.look }}"
+          git push
