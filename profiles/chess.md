@@ -14,7 +14,7 @@ Robotics engineer, mostly computer vision. I build CV that runs on edge devices 
 - **[rtsp_yolo_api](https://github.com/omrode1/rtsp_yolo_api)** · **[ContextVision](https://github.com/omrode1/ContextVision)**: real-time detection that runs in the real world.
 
 ### adjourned
-Out on the adventure bike. 500+ km in one go, no stops.
+Out on the adventure bike.
 
 <div align="center">
 

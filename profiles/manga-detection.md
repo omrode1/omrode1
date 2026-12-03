@@ -7,7 +7,7 @@
 | **Detects** | position, dimensions, defects, parts that shouldn't pass quality |
 | **Also reads** | engineering drawings |
 | **First boot** | a college hackathon, one object detector, before the AI boom |
-| **Range** | 500+ km on an adventure bike, zero stops |
+| **Off the clock** | out on an adventure bike |
 | **Known weakness** | chess. Built an engine to prove it. |
 
 | current experiments | |

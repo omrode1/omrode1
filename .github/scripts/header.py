@@ -191,9 +191,7 @@ def manga_page(theme):
     dash = "".join(f'<line class="dash" x1="{pw/2}" y1="{110+i*30}" x2="{pw/2}" y2="{122+i*30}" stroke="{ink}" stroke-width="4"/>' for i in range(5))
     speed = "".join(f'<line x1="{random.uniform(10,120):.0f}" y1="{y}" x2="{random.uniform(150,200):.0f}" y2="{y}" stroke="{ink}" stroke-width="1" opacity=".5"/>' for y in range(60, 200, 14))
     p4 = (f'<polygon points="{pw/2-14},96 {pw/2+14},96 {pw-30},{ph} 30,{ph}" fill="{c["soft"]}"/>' + dash + speed
-          + f'<rect x="{pw-170}" y="40" width="150" height="56" rx="8" fill="{ink}"/><text x="{pw-95}" y="68" fill="{paper}" {MONO} font-size="20" font-weight="700" text-anchor="middle" class="odo">500 km</text>'
-          + f'<text x="{pw-95}" y="88" fill="{paper}" {MONO} font-size="11" text-anchor="middle">stops: 0</text>'
-          + f'<text x="14" y="{ph-14}" fill="{dim}" {MONO} font-size="11">off the clock: adventure bike, one go.</text>')
+          + f'<text x="14" y="{ph-14}" fill="{dim}" {MONO} font-size="11">off the clock: out on the adventure bike.</text>')
     random.seed(5)
     head = (f'<rect x="{g}" y="{g}" width="{W-2*g}" height="58" fill="{ink}"/>'
             f'<text x="{g+18}" y="{g+40}" fill="{paper}" {HEAVY} font-size="30">OM RODE</text>'

@@ -2,7 +2,7 @@
 
 <div align="center">
 
-*robotics engineer · computer vision · edge devices · 500 km, no stops*
+*robotics engineer · computer vision · edge devices*
 
 </div>
 
