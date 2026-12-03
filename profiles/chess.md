@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/chess-dark.svg" /><img src="assets/chess-light.svg" width="100%" alt="Om vs my own engine: fool's mate in 2. It ain't over!" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/chess-dark.svg" /><img src="assets/chess-light.svg" width="100%" alt="Om vs my own engine: fool's mate in 2, 0–1" /></picture>
 
 <img src="assets/levi-rizz.gif" width="130" align="right" alt="Levi" />
 
@@ -14,7 +14,7 @@ Robotics engineer, mostly computer vision. I build CV that runs on edge devices 
 - **[rtsp_yolo_api](https://github.com/omrode1/rtsp_yolo_api)** · **[ContextVision](https://github.com/omrode1/ContextVision)**: real-time detection that runs in the real world.
 
 ### adjourned
-Out on the adventure bike. 500+ km in one go, no stops.
+Out on the adventure bike.
 
 <div align="center">
 

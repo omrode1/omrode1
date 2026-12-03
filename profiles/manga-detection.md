@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/mangadetect-dark.svg" /><img src="assets/mangadetect-light.svg" width="100%" alt="Om Rode. It ain't over!" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/mangadetect-dark.svg" /><img src="assets/mangadetect-light.svg" width="100%" alt="Om Rode, boxed by a detection model" /></picture>
 
 | | |
 |---|---|
@@ -7,9 +7,8 @@
 | **Detects** | position, dimensions, defects, parts that shouldn't pass quality |
 | **Also reads** | engineering drawings |
 | **First boot** | a college hackathon, one object detector, before the AI boom |
-| **Range** | 500+ km on an adventure bike, zero stops |
+| **Off the clock** | out on an adventure bike |
 | **Known weakness** | chess. Built an engine to prove it. |
-| **Firmware motto** | ***It ain't over!*** |
 
 | current experiments | |
 |---|---|
