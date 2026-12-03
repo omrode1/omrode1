@@ -1,8 +1,8 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/mangapage-dark.svg" /><img src="assets/mangapage-light.svg" width="100%" alt="Om Rode in four chapters: the hackathon, the factory, the engine, the road." /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/mangapage-dark.svg" /><img src="assets/mangapage-light.svg" width="100%" alt="Om Rode, manga page: the hackathon, two titans detected, the factory, the engine, no safety net." /></picture>
 
 <div align="center">
 
-**read the extras:** [no-safety-net](https://github.com/omrode1/no-safety-net) (does INT8 break NMS-free detectors differently?) · [Chess-Engine-RL](https://github.com/omrode1/Chess-Engine-RL) (the engine from ch.3) · [rtsp_yolo_api](https://github.com/omrode1/rtsp_yolo_api) · [ContextVision](https://github.com/omrode1/ContextVision)
+**read the extras:** [no-safety-net](https://github.com/omrode1/no-safety-net) (the INT8 tile) · [Chess-Engine-RL](https://github.com/omrode1/Chess-Engine-RL) (the engine that beat me) · [rtsp_yolo_api](https://github.com/omrode1/rtsp_yolo_api) · [ContextVision](https://github.com/omrode1/ContextVision)
 
 *To be continued...*
 
