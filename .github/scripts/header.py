@@ -58,7 +58,7 @@ def chess(theme):
         y = 100 + i * 52
         ml.append(f'<g class="l{i+1}"><text x="{L}" y="{y}" fill="{c["fg"]}" {MONO} font-size="16" font-weight="700">{mv}</text>'
                   f'<text x="{L}" y="{y+20}" fill="{c["dim"]}" {MONO} font-size="12.5">{note}</text></g>')
-    ml.append(f'<g class="end"><text x="{L}" y="332" fill="{c["fg"]}" {SANS} font-size="30" font-weight="800" font-style="italic">It ain\'t over!</text>'
+    ml.append(f'<g class="end"><text x="{L}" y="332" fill="{c["fg"]}" {SANS} font-size="40" font-weight="800">0–1</text>'
               f'<text x="{L}" y="356" fill="{c["dim"]}" {MONO} font-size="12">fool\'s mate in 2. rematch loading_</text></g>')
     ml.append(f'<text x="{W-14}" y="{H-12}" fill="{c["dim"]}" {MONO} font-size="11" text-anchor="end">Om Rode · robotics engineer · computer vision</text>')
     D = 14
@@ -101,16 +101,14 @@ def sky(theme):
             + "</g>" + "".join(clouds) + f'<g class="rain">{"".join(rain)}</g><g class="sparks">{"".join(sparks)}</g>'
             f'<image x="{W-200}" y="{H-230}" width="{lw}" height="{lh}" href="data:image/jpeg;base64,{lv}" clip-path="url(#lc)" opacity=".9"/>'
             f'<rect x="{W-200}" y="{H-230}" width="{lw}" height="190" rx="10" fill="none" stroke="{c["fg"]}" stroke-opacity=".35"/>'
-            f'<text x="40" y="{H-120}" fill="{c["fg"]}" {SANS} font-size="54" font-weight="300" letter-spacing="2">Om Rode</text>'
-            f'<text x="42" y="{H-88}" fill="{c["dim"]}" {SANS} font-size="15" letter-spacing="3">ROBOTICS ENGINEER · COMPUTER VISION</text>'
-            f'<g class="motto"><text x="42" y="{H-42}" fill="{c["fg"]}" {SANS} font-size="26" font-style="italic" font-weight="600">It ain\'t over!</text></g>'
-            f'<g class="wait"><text x="42" y="{H-42}" fill="{c["dim"]}" {SANS} font-size="26" font-style="italic" font-weight="300">it\'s raining...</text></g>')
+            f'<text x="40" y="{H-84}" fill="{c["fg"]}" {SANS} font-size="54" font-weight="300" letter-spacing="2">Om Rode</text>'
+            f'<text x="42" y="{H-52}" fill="{c["dim"]}" {SANS} font-size="15" letter-spacing="3">ROBOTICS ENGINEER · COMPUTER VISION</text>'
+            )
     css = (f".drop{{animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite}}@keyframes fall{{from{{transform:translate(0,0)}}to{{transform:translate(-30px,{H+60}px)}}}}"
            f".cl{{animation-name:drift;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}}@keyframes drift{{from{{transform:translateX(-40px)}}to{{transform:translateX(60px)}}}}"
            f".rain{{animation:rain {D}s infinite}}@keyframes rain{{0%,40%{{opacity:1}}55%,92%{{opacity:0}}100%{{opacity:1}}}}"
            f".sunwrap{{animation:sun {D}s infinite}}@keyframes sun{{0%,42%{{opacity:0}}60%,92%{{opacity:1}}100%{{opacity:0}}}}"
-           f".sparks{{animation:sun {D}s infinite}}.sp{{animation:tw 3s ease-in-out infinite}}@keyframes tw{{0%,100%{{opacity:.15}}50%{{opacity:.9}}}}"
-           f".motto{{animation:sun {D}s infinite}}.wait{{animation:rain {D}s infinite}}")
+           f".sparks{{animation:sun {D}s infinite}}.sp{{animation:tw 3s ease-in-out infinite}}@keyframes tw{{0%,100%{{opacity:.15}}50%{{opacity:.9}}}}")
     return svg(W, H, body, css)
 
 # ======================= 3. MANGA + DETECTION =======================
@@ -137,14 +135,14 @@ def manga_detect(theme):
             f'<rect x="294" y="14" width="{W-308}" height="{H-28}" fill="{paper}" stroke="{ink}" stroke-width="4"/>'
             f'<g clip-path="url(#rp)"><g class="lines">{"".join(sl)}</g><rect x="294" y="{H-90}" width="{W-308}" height="80" fill="url(#dots)" opacity=".35"/></g>'
             f'<g class="burst"><polygon points="{burst}" fill="{paper}" stroke="{ink}" stroke-width="3.5"/>'
-            f'<text x="{cx}" y="{cy-8}" fill="{ink}" {HEAVY} font-style="italic" font-size="40" text-anchor="middle" transform="rotate(-6 {cx} {cy})">IT AIN\'T</text>'
-            f'<text x="{cx}" y="{cy+38}" fill="{ink}" {HEAVY} font-style="italic" font-size="48" text-anchor="middle" transform="rotate(-6 {cx} {cy})">OVER!</text></g>'
+            f'<text x="{cx}" y="{cy-8}" fill="{ink}" {HEAVY} font-style="italic" font-size="52" text-anchor="middle" transform="rotate(-6 {cx} {cy})">OM</text>'
+            f'<text x="{cx}" y="{cy+44}" fill="{ink}" {HEAVY} font-style="italic" font-size="52" text-anchor="middle" transform="rotate(-6 {cx} {cy})">RODE</text></g>'
             f'<rect x="312" y="30" width="190" height="64" fill="{paper}" stroke="{ink}" stroke-width="3"/>'
-            f'<text x="407" y="72" fill="{ink}" {HEAVY} font-size="30" text-anchor="middle">OM RODE</text>'
+            f'<text x="407" y="69" fill="{ink}" {HEAVY} font-size="20" text-anchor="middle">CV · ROBOTICS</text>'
             f'<rect x="312" y="{H-72}" width="230" height="40" fill="{ink}"/><text x="427" y="{H-46}" fill="{paper}" {MONO} font-size="13" text-anchor="middle">VOL. 1 · THE ENGINEER</text>'
             f'<rect class="scan" x="14" y="14" width="{W-28}" height="3" fill="{ink}" opacity=".6"/>'
-            + box("b1", 34, 50, 222, 270, "captain 1.00") + box("b2", 304, 24, 212, 80, "human 0.99")
-            + box("b3", 522, 74, 314, 206, "motto 1.00") + box("b4", 304, 254, 248, 56, "volume 1/∞"))
+            + box("b1", 34, 50, 222, 270, "captain 1.00") + box("b2", 304, 24, 212, 80, "cv_nerd 0.97")
+            + box("b3", 522, 74, 314, 206, "human 0.99") + box("b4", 304, 254, 248, 56, "volume 1/∞"))
     css = (f".scan{{animation:scan {D}s infinite linear}}@keyframes scan{{0%{{transform:translateY(0);opacity:0}}3%{{opacity:.6}}30%{{transform:translateY({H-31}px);opacity:.6}}32%,100%{{opacity:0;transform:translateY({H-31}px)}}}}"
            + "".join(f".b{i}{{opacity:0;animation:b{i} {D}s infinite steps(1)}}@keyframes b{i}{{0%,{a}%{{opacity:0}}{a+1}%,92%{{opacity:1}}93%,100%{{opacity:0}}}}" for i, a in [(1, 8), (2, 14), (3, 20), (4, 26)])
            + f".burst{{transform-box:fill-box;transform-origin:center;animation:pop {D}s infinite}}@keyframes pop{{0%,19%{{transform:scale(1)}}22%{{transform:scale(1.08)}}25%,100%{{transform:scale(1)}}}}")
@@ -199,7 +197,7 @@ def manga_page(theme):
     random.seed(5)
     head = (f'<rect x="{g}" y="{g}" width="{W-2*g}" height="58" fill="{ink}"/>'
             f'<text x="{g+18}" y="{g+40}" fill="{paper}" {HEAVY} font-size="30">OM RODE</text>'
-            f'<text x="{W-g-18}" y="{g+38}" fill="{paper}" {HEAVY} font-style="italic" font-size="26" text-anchor="end" class="motto">IT AIN\'T OVER!</text>')
+            f'<text x="{W-g-18}" y="{g+38}" fill="{paper}" {HEAVY} font-size="18" text-anchor="end" class="tagline">ROBOTICS · COMPUTER VISION</text>')
     body = (f'<rect width="{W}" height="{H}" fill="{paper}"/>' + head
             + panel(1, *P[0], "CH.1 THE HACKATHON", p1) + panel(2, *P[1], "CH.2 THE FACTORY", p2)
             + panel(3, *P[2], "CH.3 THE ENGINE", p3) + panel(4, *P[3], "CH.4 THE ROAD", p4))
@@ -209,7 +207,7 @@ def manga_page(theme):
            + ".belt{animation:belt 4s linear infinite}@keyframes belt{from{transform:translateX(-80px)}to{transform:translateX(0)}}"
            + ".dash{animation:dash .6s linear infinite}@keyframes dash{from{transform:translateY(0)}to{transform:translateY(30px)}}"
            + f".king{{transform-box:fill-box;transform-origin:50% 100%;animation:tip {D}s infinite}}@keyframes tip{{0%,32%{{transform:rotate(0)}}36%,94%{{transform:rotate(80deg)}}100%{{transform:rotate(0)}}}}"
-           + f".motto{{animation:mo {D}s infinite}}@keyframes mo{{0%,48%{{opacity:0}}52%,94%{{opacity:1}}100%{{opacity:0}}}}")
+           + f".tagline{{animation:mo {D}s infinite}}@keyframes mo{{0%,48%{{opacity:0}}52%,94%{{opacity:1}}100%{{opacity:0}}}}")
     return svg(W, H, body, css)
 
 for t in ("light", "dark"):

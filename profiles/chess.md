@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/chess-dark.svg" /><img src="assets/chess-light.svg" width="100%" alt="Om vs my own engine: fool's mate in 2. It ain't over!" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/chess-dark.svg" /><img src="assets/chess-light.svg" width="100%" alt="Om vs my own engine: fool's mate in 2, 0–1" /></picture>
 
 <img src="assets/levi-rizz.gif" width="130" align="right" alt="Levi" />
 

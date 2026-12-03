@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/mangapage-dark.svg" /><img src="assets/mangapage-light.svg" width="100%" alt="Om Rode in four chapters: the hackathon, the factory, the engine, the road. It ain't over!" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/mangapage-dark.svg" /><img src="assets/mangapage-light.svg" width="100%" alt="Om Rode in four chapters: the hackathon, the factory, the engine, the road." /></picture>
 
 <div align="center">
 

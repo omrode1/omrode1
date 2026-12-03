@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/sky-dark.svg" /><img src="assets/sky-light.svg" width="100%" alt="Om Rode, robotics engineer. It's raining... It ain't over!" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/sky-dark.svg" /><img src="assets/sky-light.svg" width="100%" alt="Om Rode, robotics engineer, computer vision" /></picture>
 
 <div align="center">
 
