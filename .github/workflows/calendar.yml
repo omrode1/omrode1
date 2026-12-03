@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/scripts/calendar.py", ".github/workflows/calendar.yml"]
+    paths: [".github/scripts/calendar.py", ".github/scripts/cal3d.py", ".github/workflows/calendar.yml"]
 jobs:
   calendar:
     runs-on: ubuntu-latest
