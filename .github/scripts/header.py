@@ -1,4 +1,4 @@
-import base64, io, math, random, sys
+import base64, io, math, os, random, sys
 from PIL import Image, ImageOps
 """Draw the animated profile header (light + dark SVG).
 Usage: python3 .github/scripts/header.py assets/levi-rizz.gif assets <variant>
@@ -149,63 +149,104 @@ def manga_detect(theme):
     return svg(W, H, body, css)
 
 # ======================= 4. MANGA PAGE (4 panels) =======================
+def aot_frames(name, y0, n, pw, ph):
+    """Grayscale frames from one of the Attack on Titan GIFs in assets/, cropped to a panel."""
+    gif = Image.open(os.path.join(os.path.dirname(src), name))
+    total = gif.n_frames; out = []
+    for k in range(n):
+        gif.seek(k * total // n)
+        fr = gif.convert("RGB"); w = fr.width; h = round(w * ph / pw)
+        fr = ImageOps.grayscale(fr.crop((0, y0, w, y0 + h))).resize((round(pw), round(ph)), Image.LANCZOS)
+        buf = io.BytesIO(); fr.save(buf, "JPEG", quality=62); out.append(base64.b64encode(buf.getvalue()).decode())
+    return out
+
+
 def manga_page(theme):
-    c = T[theme]; paper, ink, dim = c["bg"], c["fg"], c["dim"]; W, H = 860, 560
-    g = 12; pw, ph = (W - 3 * g) / 2, (H - 3 * g - 70) / 2
-    P = [(g, g + 70), (g * 2 + pw, g + 70), (g, g * 2 + ph + 70), (g * 2 + pw, g * 2 + ph + 70)]
+    c = T[theme]; paper, ink, dim = c["bg"], c["fg"], c["dim"]
+    W, g, top = 860, 12, 70
+    pw, ph = (W - 3 * g) / 2, 227
+    H = top + 4 * g + 3 * ph
+    P = [(g + col * (pw + g), top + g + row * (ph + g)) for row in range(3) for col in range(2)]
     lv, (lw, lh) = b64(GRAY, 170)
-    def panel(i, x, y, title, inner):
-        return (f'<g class="p{i}"><rect x="{x}" y="{y}" width="{pw}" height="{ph}" fill="{paper}" stroke="{ink}" stroke-width="3.5"/>'
+    def panel(x, y, title, inner):
+        return (f'<rect x="{x}" y="{y}" width="{pw}" height="{ph}" fill="{paper}"/>'
                 f'<svg x="{x}" y="{y}" width="{pw}" height="{ph}">{inner}</svg>'
-                f'<rect x="{x}" y="{y}" width="{len(title)*9.5+22}" height="26" fill="{ink}"/>'
-                f'<text x="{x+11}" y="{y+18}" fill="{paper}" {MONO} font-size="13" font-weight="700">{title}</text></g>')
+                f'<rect x="{x}" y="{y}" width="{pw}" height="{ph}" fill="none" stroke="{ink}" stroke-width="3.5"/>'
+                f'<rect x="{x}" y="{y}" width="{len(title)*8.2+22}" height="26" fill="{ink}"/>'
+                f'<text x="{x+11}" y="{y+18}" fill="{paper}" {MONO} font-size="13" font-weight="700">{title}</text>')
     def bubble(x, y, w, h, text, tx, ty, size=15):
         return (f'<path d="M{x+w*0.3},{y+h} L{tx},{ty} L{x+w*0.5},{y+h} Z" fill="{paper}" stroke="{ink}" stroke-width="2"/>'
                 f'<ellipse cx="{x+w/2}" cy="{y+h/2}" rx="{w/2}" ry="{h/2}" fill="{paper}" stroke="{ink}" stroke-width="2"/>'
                 f'<rect x="{x+w*0.28}" y="{y+h-6}" width="{w*0.24}" height="8" fill="{paper}"/>'
                 f'<text x="{x+w/2}" y="{y+h/2+5}" fill="{ink}" {SANS} font-size="{size}" font-weight="700" text-anchor="middle">{text}</text>')
-    # panel 1: laptop with first detection
-    p1 = (f'<g transform="translate(0,-18)"><rect x="120" y="80" width="170" height="105" rx="6" fill="{paper}" stroke="{ink}" stroke-width="3"/>'
-          f'<polygon points="100,190 310,190 330,206 80,206" fill="{ink}"/>'
-          f'<circle cx="190" cy="140" r="16" fill="none" stroke="{ink}" stroke-width="2.5"/><rect x="172" y="122" width="38" height="38" fill="none" stroke="{ink}" stroke-width="1.5" stroke-dasharray="4 3" class="blink"/>'
-          f'<text x="172" y="118" fill="{ink}" {MONO} font-size="10">object 0.51</text>'
-          + bubble(250, 30, 150, 46, "it... detects?!", 240, 92) + '</g>'
-          + f'<text x="14" y="{ph-14}" fill="{dim}" {MONO} font-size="11">college. pre AI boom. first model, trained by me.</text>')
-    # panel 2: conveyor with defect
+    def det(x, y, w, h, labels, cls="trk"):
+        """A detection box whose label flickers between confidence values; the box jitters like a live tracker."""
+        lw_ = max(len(l) for l in labels) * 7.4 + 10
+        tags = "".join(f'<text class="cf cf{i}" x="{x+5}" y="{y-5}" fill="{paper}" {MONO} font-size="12">{l}</text>' for i, l in enumerate(labels))
+        return (f'<g class="{cls}"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{paper}" stroke-width="4"/>'
+                f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{ink}" stroke-width="2" stroke-dasharray="7 4"/>'
+                f'<rect x="{x}" y="{y-18}" width="{lw_}" height="18" fill="{ink}"/>{tags}</g>')
+    def frames(imgs, dur):
+        n = len(imgs)
+        return "".join(f'<image class="fr" x="0" y="0" width="{pw}" height="{ph}" href="data:image/jpeg;base64,{b}" '
+                       f'style="animation-duration:{dur}s;animation-delay:-{(n - i) * dur / n:.3f}s"/>' for i, b in enumerate(imgs))
+
+    # hackathon: laptop with first detection
+    hack = (f'<g transform="translate(0,-18)"><rect x="120" y="80" width="170" height="105" rx="6" fill="{paper}" stroke="{ink}" stroke-width="3"/>'
+            f'<polygon points="100,190 310,190 330,206 80,206" fill="{ink}"/>'
+            f'<circle cx="190" cy="140" r="16" fill="none" stroke="{ink}" stroke-width="2.5"/><rect x="172" y="122" width="38" height="38" fill="none" stroke="{ink}" stroke-width="1.5" stroke-dasharray="4 3" class="blink"/>'
+            f'<text x="172" y="118" fill="{ink}" {MONO} font-size="10">object 0.51</text>'
+            + bubble(250, 30, 150, 46, "it... detects?!", 240, 92) + '</g>'
+            + f'<text x="14" y="{ph-14}" fill="{dim}" {MONO} font-size="11">college. pre AI boom. first model, trained by me.</text>')
+    # factory: conveyor with defect
     belt = "".join(f'<circle cx="{40+i*46}" cy="170" r="9" fill="none" stroke="{ink}" stroke-width="2"/>' for i in range(8))
     parts = "".join(f'<rect x="{30+i*80}" y="120" width="40" height="34" fill="{paper}" stroke="{ink}" stroke-width="2.5"/>' for i in range(5))
-    p2 = (f'<rect x="20" y="158" width="{pw-40}" height="24" rx="12" fill="none" stroke="{ink}" stroke-width="2.5"/>{belt}'
-          f'<g class="belt">{parts}<line x1="196" y1="124" x2="206" y2="150" stroke="{ink}" stroke-width="2.5"/>'
-          f'<rect x="183" y="112" width="54" height="50" fill="none" stroke="{ink}" stroke-width="2" stroke-dasharray="5 3"/><rect x="183" y="96" width="82" height="16" fill="{ink}"/>'
-          f'<text x="187" y="108" fill="{paper}" {MONO} font-size="11">defect 0.97</text></g>'
-          + f'<text x="14" y="{ph-14}" fill="{dim}" {MONO} font-size="11">now: CV on edge devices. positioning, measurement, defects.</text>'
-          + f'<text x="14" y="58" fill="{dim}" {MONO} font-size="11">+ reading engineering drawings.</text>')
-    # panel 3: chess loss + Levi
-    p3 = (f'<image x="14" y="34" width="{lw*0.9:.0f}" height="{lh*0.9:.0f}" href="data:image/jpeg;base64,{lv}"/>'
-          f'<g class="king"><text x="262" y="122" fill="{ink}" font-family="DejaVu Sans,Segoe UI Symbol,Apple Symbols,sans-serif" font-size="64" text-anchor="middle">♔︎</text></g>'
-          f'<text x="372" y="110" fill="{ink}" font-family="DejaVu Sans,Segoe UI Symbol,Apple Symbols,sans-serif" font-size="52" text-anchor="middle">♛︎</text>'
-          + bubble(170, 30, 120, 40, "tch.", 150, 80, 18)
-          + f'<text x="190" y="{ph-30}" fill="{ink}" {MONO} font-size="12" font-weight="700">built an engine to destroy me.</text>'
-          + f'<text x="190" y="{ph-14}" fill="{dim}" {MONO} font-size="11">it works. unfortunately.</text>')
-    # panel 4: the road
-    dash = "".join(f'<line class="dash" x1="{pw/2}" y1="{110+i*30}" x2="{pw/2}" y2="{122+i*30}" stroke="{ink}" stroke-width="4"/>' for i in range(5))
-    speed = "".join(f'<line x1="{random.uniform(10,120):.0f}" y1="{y}" x2="{random.uniform(150,200):.0f}" y2="{y}" stroke="{ink}" stroke-width="1" opacity=".5"/>' for y in range(60, 200, 14))
-    p4 = (f'<polygon points="{pw/2-14},96 {pw/2+14},96 {pw-30},{ph} 30,{ph}" fill="{c["soft"]}"/>' + dash + speed
-          + f'<text x="14" y="{ph-14}" fill="{dim}" {MONO} font-size="11">off the clock: out on the adventure bike.</text>')
-    random.seed(5)
+    factory = (f'<rect x="20" y="158" width="{pw-40}" height="24" rx="12" fill="none" stroke="{ink}" stroke-width="2.5"/>{belt}'
+               f'<g class="belt">{parts}<line x1="196" y1="124" x2="206" y2="150" stroke="{ink}" stroke-width="2.5"/>'
+               f'<rect x="183" y="112" width="54" height="50" fill="none" stroke="{ink}" stroke-width="2" stroke-dasharray="5 3"/><rect x="183" y="96" width="82" height="16" fill="{ink}"/>'
+               f'<text x="187" y="108" fill="{paper}" {MONO} font-size="11">defect 0.97</text></g>'
+               + f'<text x="14" y="{ph-14}" fill="{dim}" {MONO} font-size="11">now: CV on edge devices. positioning, measurement, defects.</text>'
+               + f'<text x="14" y="58" fill="{dim}" {MONO} font-size="11">+ reading engineering drawings.</text>')
+    # engine: chess loss + Levi
+    engine = (f'<image x="14" y="34" width="{lw*0.9:.0f}" height="{lh*0.9:.0f}" href="data:image/jpeg;base64,{lv}"/>'
+              f'<g class="king"><text x="262" y="122" fill="{ink}" font-family="DejaVu Sans,Segoe UI Symbol,Apple Symbols,sans-serif" font-size="64" text-anchor="middle">♔︎</text></g>'
+              f'<text x="372" y="110" fill="{ink}" font-family="DejaVu Sans,Segoe UI Symbol,Apple Symbols,sans-serif" font-size="52" text-anchor="middle">♛︎</text>'
+              + bubble(170, 30, 120, 40, "tch.", 150, 80, 18)
+              + f'<text x="190" y="{ph-30}" fill="{ink}" {MONO} font-size="12" font-weight="700">built an engine to destroy me.</text>'
+              + f'<text x="190" y="{ph-14}" fill="{dim}" {MONO} font-size="11">it works. unfortunately.</text>')
+    # titans: grayscale GIF frames, detected
+    titan1 = (frames(aot_frames("aot-kawaii.gif", 10, 12, pw, ph), 1.75)
+              + det(206, 26, 196, 192, ["titan 0.98", "titan 0.97"]) + det(56, 52, 136, 166, ["human 0.88", "human 0.91"], "trk2"))
+    titan2 = (frames(aot_frames("attack-on-titan-funny.gif", 8, 12, pw, ph), 1.4)
+              + det(18, 40, 290, 186, ["titan 0.99", "titan 0.98"]) + det(322, 22, 86, 176, ["titan 0.86", "titan 0.81"], "trk2"))
+    # research: FP32 box steady, INT8 box jittering
+    nut = (f'<polygon points="206,80 246,103 246,149 206,172 166,149 166,103" fill="none" stroke="{ink}" stroke-width="3"/>'
+           f'<circle cx="206" cy="126" r="18" fill="none" stroke="{ink}" stroke-width="3"/>')
+    research = (nut
+                + f'<rect x="156" y="70" width="100" height="112" fill="none" stroke="{ink}" stroke-width="2"/>'
+                + f'<rect x="156" y="52" width="82" height="18" fill="{ink}"/><text x="161" y="65" fill="{paper}" {MONO} font-size="12">fp32 0.93</text>'
+                + f'<g class="q8"><rect x="150" y="76" width="112" height="100" fill="none" stroke="{ink}" stroke-width="2" stroke-dasharray="3 3"/>'
+                + f'<rect x="262" y="76" width="82" height="18" fill="none" stroke="{ink}" stroke-width="1.5"/>'
+                + f'<text class="cf cf0" x="267" y="89" fill="{ink}" {MONO} font-size="12">int8 0.71</text><text class="cf cf1" x="267" y="89" fill="{ink}" {MONO} font-size="12">int8 0.44</text></g>'
+                + f'<text x="14" y="{ph-30}" fill="{ink}" {MONO} font-size="12" font-weight="700">same model. same frame. 4x smaller.</text>'
+                + f'<text x="14" y="{ph-14}" fill="{dim}" {MONO} font-size="11">does INT8 break NMS-free detectors differently?</text>')
     head = (f'<rect x="{g}" y="{g}" width="{W-2*g}" height="58" fill="{ink}"/>'
             f'<text x="{g+18}" y="{g+40}" fill="{paper}" {HEAVY} font-size="30">OM RODE</text>'
-            f'<text x="{W-g-18}" y="{g+38}" fill="{paper}" {HEAVY} font-size="18" text-anchor="end" class="tagline">ROBOTICS · COMPUTER VISION</text>')
-    body = (f'<rect width="{W}" height="{H}" fill="{paper}"/>' + head
-            + panel(1, *P[0], "CH.1 THE HACKATHON", p1) + panel(2, *P[1], "CH.2 THE FACTORY", p2)
-            + panel(3, *P[2], "CH.3 THE ENGINE", p3) + panel(4, *P[3], "CH.4 THE ROAD", p4))
-    D = 12
-    css = ("".join(f".p{i}{{opacity:0;animation:p{i} {D}s infinite}}@keyframes p{i}{{0%,{a}%{{opacity:0;transform:translateY(8px)}}{a+4}%,94%{{opacity:1;transform:translateY(0)}}100%{{opacity:0}}}}" for i, a in [(1, 2), (2, 14), (3, 26), (4, 38)])
-           + ".blink{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}"
-           + ".belt{animation:belt 4s linear infinite}@keyframes belt{from{transform:translateX(-80px)}to{transform:translateX(0)}}"
-           + ".dash{animation:dash .6s linear infinite}@keyframes dash{from{transform:translateY(0)}to{transform:translateY(30px)}}"
-           + f".king{{transform-box:fill-box;transform-origin:50% 100%;animation:tip {D}s infinite}}@keyframes tip{{0%,32%{{transform:rotate(0)}}36%,94%{{transform:rotate(80deg)}}100%{{transform:rotate(0)}}}}"
-           + f".tagline{{animation:mo {D}s infinite}}@keyframes mo{{0%,48%{{opacity:0}}52%,94%{{opacity:1}}100%{{opacity:0}}}}")
+            f'<text x="{W-g-18}" y="{g+38}" fill="{paper}" {HEAVY} font-size="18" text-anchor="end">ROBOTICS · COMPUTER VISION</text>')
+    tiles = [("THE HACKATHON", hack), ("TITAN SPOTTED", titan1), ("TITAN SPOTTED", titan2),
+             ("THE FACTORY", factory), ("THE ENGINE", engine), ("NO SAFETY NET", research)]
+    body = f'<rect width="{W}" height="{H}" fill="{paper}"/>' + head + "".join(panel(*P[i], t, inner) for i, (t, inner) in enumerate(tiles))
+    css = (".fr{opacity:0;animation-name:fr;animation-timing-function:step-end;animation-iteration-count:infinite}"
+           "@keyframes fr{0%{opacity:1}8.3333%,100%{opacity:0}}"
+           ".trk{animation:trk 1.1s ease-in-out infinite}.trk2{animation:trk 1.4s ease-in-out infinite reverse}"
+           "@keyframes trk{0%,100%{transform:translate(0,0)}25%{transform:translate(3px,-2px)}50%{transform:translate(-2px,2px)}75%{transform:translate(2px,1px)}}"
+           ".cf1{opacity:0}.cf0{animation:cf0 1.6s steps(1) infinite}.cf1{animation:cf1 1.6s steps(1) infinite}"
+           "@keyframes cf0{0%{opacity:1}50%{opacity:0}}@keyframes cf1{0%{opacity:0}50%{opacity:1}}"
+           ".q8{animation:q8 .9s steps(1) infinite}@keyframes q8{0%{transform:translate(0,0)}33%{transform:translate(5px,-3px)}66%{transform:translate(-4px,4px)}}"
+           ".blink{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}"
+           ".belt{animation:belt 4s linear infinite}@keyframes belt{from{transform:translateX(-80px)}to{transform:translateX(0)}}"
+           ".king{transform-box:fill-box;transform-origin:50% 100%;animation:tip 5s ease-in-out infinite}"
+           "@keyframes tip{0%,30%{transform:rotate(0)}42%,85%{transform:rotate(80deg)}95%,100%{transform:rotate(0)}}")
     return svg(W, H, body, css)
 
 for t in ("light", "dark"):
