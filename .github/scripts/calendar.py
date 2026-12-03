@@ -1,6 +1,8 @@
-"""Render a monochrome contribution calendar (light + dark SVG) for the profile README.
+"""Render the contribution calendar (light + dark SVG) for the profile README.
 
-Usage: GH_TOKEN=... python calendar.py <login> <out_dir>
+By default it draws the animated 3D version (see cal3d.py); add --flat for the static 2D grid.
+
+Usage: GH_TOKEN=... python calendar.py <login> <out_dir> [--flat]
        python calendar.py --demo <out_dir>   # synthetic data, for local preview
        python calendar.py --empty <out_dir>  # blank placeholder until the workflow runs
 """
@@ -78,9 +80,11 @@ def render(total, weeks, theme):
 
 
 def main():
-    if len(sys.argv) != 3:
+    args = [a for a in sys.argv[1:] if a != "--flat"]
+    flat = "--flat" in sys.argv[1:]          # the original static 2D calendar
+    if len(args) != 2:
         sys.exit(__doc__)
-    who, out = sys.argv[1], sys.argv[2]
+    who, out = args
     if who in ("--demo", "--empty"):
         total, weeks = demo(empty=who == "--empty")
     else:
@@ -91,7 +95,10 @@ def main():
     os.makedirs(out, exist_ok=True)
     for theme in THEMES:
         with open(os.path.join(out, f"calendar-{theme}.svg"), "w") as f:
-            f.write(render(total, weeks, theme))
+            f.write(render(total, weeks, theme) if flat else render3d(total, weeks, theme))
+
+
+from cal3d import render as render3d  # noqa: E402  (animated 3D version, in the same folder)
 
 
 if __name__ == "__main__":
