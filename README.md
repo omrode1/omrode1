@@ -1,20 +1,22 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/chess-dark.svg" /><img src="assets/chess-light.svg" width="100%" alt="Om vs my own engine: fool's mate in 2, 0–1" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/mangadetect-dark.svg" /><img src="assets/mangadetect-light.svg" width="100%" alt="Om Rode, boxed by a detection model" /></picture>
 
-<img src="assets/levi-rizz.gif" width="130" align="right" alt="Levi" />
+| | |
+|---|---|
+| **Model** | Robotics engineer, CV specialisation |
+| **Deployed on** | edge devices on factory floors |
+| **Detects** | position, dimensions, defects, parts that shouldn't pass quality |
+| **Also reads** | engineering drawings |
+| **First boot** | a college hackathon, one object detector, before the AI boom |
+| **Off the clock** | out on an adventure bike |
+| **Known weakness** | chess. Built an engine to prove it. |
 
-### the opening
-A college hackathon. One problem statement was a basic object detection task. This was before the AI boom, and I couldn't believe I could train a model myself and it would find exactly the thing I'd taught it to find. I haven't really gotten over that.
-
-### the middlegame
-Robotics engineer, mostly computer vision. I build CV that runs on edge devices in factories: positioning, measurement, defect detection, all the things that decide whether a part passes quality. Plus document intelligence: getting machines to read engineering drawings.
-
-### open lines
-- **[no-safety-net](https://github.com/omrode1/no-safety-net)**: does INT8 quantization break NMS-free detectors differently from NMS-based ones?
-- **[Chess-Engine-RL](https://github.com/omrode1/Chess-Engine-RL)**: the engine from the board above. Built for one purpose: destroying me.
-- **[rtsp_yolo_api](https://github.com/omrode1/rtsp_yolo_api)** · **[ContextVision](https://github.com/omrode1/ContextVision)**: real-time detection that runs in the real world.
-
-### adjourned
-Out on the adventure bike.
+| current experiments | |
+|---|---|
+| [no-safety-net](https://github.com/omrode1/no-safety-net) | does INT8 quantization break NMS-free detectors differently from NMS-based ones? |
+| [Chess-Engine-RL](https://github.com/omrode1/Chess-Engine-RL) | an engine whose only job is destroying *me*, personally |
+| **in the field** | |
+| [rtsp_yolo_api](https://github.com/omrode1/rtsp_yolo_api) | real-time detection and tracking on live RTSP streams |
+| [ContextVision](https://github.com/omrode1/ContextVision) | detection plus natural-language scene descriptions |
 
 <div align="center">
 
